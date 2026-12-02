@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunday K1 Attendance · Oct–Nov 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f4; --panel: #ffffff; --fg: #1f1d1a; --muted: #6b665e; --line: #e6e1d8;
+    --oct: #c8632f; --nov: #3a6ea5; --ref: #8a857c; --trend: #b3ada3; --grid: #eeeae2;
+    --bad: #b4412e; --ok: #2f7d4f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1a18; --panel: #24221f; --fg: #f1ede6; --muted: #a39d93; --line: #38352f;
+      --oct: #e07a45; --nov: #6b9bd1; --ref: #8f897f; --trend: #5f5a52; --grid: #2e2c28; --bad: #e0705c; --ok: #5fb37f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 36px; }
+  .eyebrow { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  h1 { font-family: Fraunces, Georgia, serif; font-weight: 400; font-size: clamp(32px, 5vw, 48px); margin: 0 0 12px; }
+  .lede { font-size: clamp(17px, 2.2vw, 21px); line-height: 1.5; margin: 0; max-width: 60ch; }
+  .lede b { font-variant-numeric: tabular-nums; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .label { font-size: 13px; color: var(--muted); }
+  .big { font-family: Fraunces, Georgia, serif; font-size: 38px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .note { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bad { color: var(--bad); } .ok { color: var(--ok); }
+  section { display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-size: 20px; font-weight: 600; margin: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .chart { position: relative; }
+  .chart svg text { fill: var(--muted); font-size: 13px; font-family: Inter, system-ui, sans-serif; }
+  .chart svg text.val { fill: var(--fg); font-weight: 600; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .ln { display: inline-block; width: 18px; border-top: 2px dashed var(--ref); margin-right: 6px; vertical-align: middle; }
+  .ln.t { border-top: 2px dotted var(--trend); }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.12); border-radius: 8px; padding: 6px 10px; font-size: 13px; white-space: nowrap; display: none; }
+  ul.findings { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; line-height: 1.55; font-size: 16px; }
+  .callout { font-size: 14px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ref); border-radius: 8px; padding: 12px 16px; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .num { text-align: right; }
+  footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Edison Kishore Mandal · Group Leads</p>
+    <h1>Sunday K1 Attendance</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2>Kishores present each Sunday</h2>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--oct)"></i>October</span>
+      <span><i class="sw" style="background:var(--nov)"></i>November</span>
+      <span><i class="ln"></i>Oct–Nov average</span>
+      <span><i class="ln t"></i>Trend line</span>
+    </div>
+    <div class="panel"><div class="chart" id="bars"></div></div>
+  </section>
+
+  <section>
+    <h2>Average per sabha, by month</h2>
+    <div class="panel"><div class="chart" id="months"></div></div>
+  </section>
+
+  <section>
+    <h2>What the numbers say</h2>
+    <ul class="findings" id="findings"></ul>
+    <div class="callout">No attendance is logged for Sunday, Nov 8: the Coda table has no rows for that weekend for any group, so November counts four sabhas, not five.</div>
+  </section>
+
+  <section>
+    <h2>Every Sunday</h2>
+    <div class="panel tablewrap">
+      <table>
+        <thead><tr><th>Sunday</th><th>Month</th><th class="num">Attended</th><th class="num">Roster</th><th class="num">Turnout</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Source: Edison KM Coda doc → KM Sabha Attendance Data, Sunday K1 rows. Counted Dec 2, 2026.</footer>
+</div>
+
+<script>
+// Data: kishores marked "Attended" per Sunday, Sunday K1 group (roster of 49).
+const DATA = [
+  { date: "2026-10-04", month: "October",  attended: 32, roster: 49 },
+  { date: "2026-10-11", month: "October",  attended: 26, roster: 49 },
+  { date: "2026-10-18", month: "October",  attended: 26, roster: 49 },
+  { date: "2026-10-25", month: "October",  attended: 22, roster: 49 },
+  { date: "2026-11-01", month: "November", attended: 24, roster: 49 },
+  { date: "2026-11-15", month: "November", attended: 29, roster: 49 },
+  { date: "2026-11-22", month: "November", attended: 26, roster: 49 },
+  { date: "2026-11-29", month: "November", attended: 22, roster: 49 },
+];
+
+const parse = d3.utcParse("%Y-%m-%d"), day = d3.utcFormat("%b %-d");
+const f1 = d3.format(".1f"), pct = d3.format(".0%");
+const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + f1(Math.abs(v));
+const COLOR = { October: "var(--oct)", November: "var(--nov)" };
+
+// ---- statistics ----
+const rows = DATA.slice().sort((a, b) => d3.ascending(a.date, b.date));
+const n = rows.length, roster = rows[0].roster;
+const total = d3.sum(rows, r => r.attended), avg = total / n;
+const sd = d3.deviation(rows, r => r.attended);
+const xm = (n - 1) / 2;
+const slope = d3.sum(rows, (r, i) => (i - xm) * (r.attended - avg)) / d3.sum(rows, (r, i) => (i - xm) ** 2);
+const peak = d3.max(rows, r => r.attended), low = d3.min(rows, r => r.attended);
+const datesOf = v => rows.filter(r => r.attended === v).map(r => day(parse(r.date))).join(" & ");
+const months = d3.groups(rows, r => r.month).map(([month, rs]) => {
+  const t = d3.sum(rs, r => r.attended);
+  return { month, sabhas: rs.length, total: t, avg: t / rs.length };
+});
+const oct = months.find(m => m.month === "October"), nov = months.find(m => m.month === "November");
+const change = nov.avg - oct.avg;
+const above = rows.filter(r => r.attended > avg).length;
+
+// ---- lede ----
+document.getElementById("lede").innerHTML =
+  `Across <b>${n}</b> Sunday sabhas, Sunday K1 averaged <b>${f1(avg)}</b> of ${roster} kishores (${pct(avg / roster)}). ` +
+  `November averaged <b>${f1(nov.avg)}</b> per sabha, <b class="${change < 0 ? "bad" : "ok"}">${signed(change)}</b> vs October's ${f1(oct.avg)}.`;
+
+// ---- cards ----
+const cards = [
+  ["Average per Sunday · Oct–Nov", f1(avg), `${pct(avg / roster)} of roster`],
+  ["October average", f1(oct.avg), `${oct.total} total · ${oct.sabhas} sabhas`],
+  ["November average", f1(nov.avg), `<span class="${change < 0 ? "bad" : "ok"}">${signed(change)}</span> vs Oct · ${nov.sabhas} sabhas`],
+  ["Best Sunday", peak, datesOf(peak)],
+  ["Lowest Sunday", low, datesOf(low)],
+];
+document.getElementById("cards").innerHTML = cards.map(([l, b, nt]) =>
+  `<div class="card"><span class="label">${l}</span><span class="big">${b}</span><span class="note">${nt}</span></div>`).join("");
+
+// ---- findings ----
+document.getElementById("findings").innerHTML = [
+  `<b>Trend:</b> a straight line fitted through the ${n} Sundays moves <b>${signed(slope)}</b> kishores per week. The first Sunday had ${rows[0].attended} and the last had ${rows[n - 1].attended}.`,
+  `<b>Consistency:</b> attendance typically sits within about ±${f1(sd)} kishores of the average (standard deviation), between a high of ${peak} and a low of ${low}.`,
+  `<b>Above average:</b> ${above} of ${n} Sundays beat the ${f1(avg)} average.`,
+  `<b>Who's missing:</b> on a typical Sunday about ${f1(roster - avg)} of the ${roster} rostered kishores are absent, which is where follow-up calls have the most room to move the number.`,
+].map(s => `<li>${s}</li>`).join("");
+
+// ---- table ----
+document.getElementById("rows").innerHTML = rows.map(r =>
+  `<tr><td>${day(parse(r.date))}</td><td>${r.month}</td><td class="num">${r.attended}</td><td class="num">${r.roster}</td><td class="num">${pct(r.attended / r.roster)}</td></tr>`).join("");
+
+// ---- bar chart ----
+function drawBars() {
+  const el = document.getElementById("bars");
+  el.replaceChildren();
+  const W = Math.max(300, el.clientWidth), H = 340, m = { t: 28, r: 66, b: 32, l: 36 };
+  const narrow = W < 520;
+  const x = d3.scaleBand().domain(rows.map(r => r.date)).range([m.l, W - m.r]).padding(0.28);
+  const y = d3.scaleLinear().domain([0, Math.max(40, peak + 4)]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append("svg").attr("width", W).attr("height", H).attr("role", "img")
+    .attr("aria-label", "Bar chart of Sunday K1 attendance each Sunday in October and November 2026 with average and trend lines");
+  svg.append("g").selectAll("line").data(y.ticks(4)).join("line")
+    .attr("x1", m.l).attr("x2", W - m.r).attr("y1", d => y(d)).attr("y2", d => y(d)).style("stroke", "var(--grid)");
+  svg.append("g").attr("transform", `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8)).call(g => g.select(".domain").remove());
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).tickSize(0).tickPadding(10).tickFormat(d => narrow ? d3.utcFormat("%-m/%-d")(parse(d)) : day(parse(d))))
+    .call(g => g.select(".domain").style("stroke", "var(--line)"));
+  const tip = d3.select(el).append("div").attr("class", "tip");
+  svg.append("g").selectAll("rect").data(rows).join("rect")
+    .attr("x", d => x(d.date)).attr("width", x.bandwidth()).attr("rx", 4)
+    .attr("y", d => y(d.attended)).attr("height", d => y(0) - y(d.attended))
+    .style("fill", d => COLOR[d.month])
+    .on("pointerenter pointermove", (ev, d) => {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style("display", "block").text(`${day(parse(d.date))} · ${d.attended} of ${d.roster} (${pct(d.attended / d.roster)})`);
+      const tw = tip.node().offsetWidth;
+      tip.style("left", `${Math.min(Math.max(0, px - tw / 2), W - tw)}px`).style("top", `${Math.max(0, py - 46)}px`);
+    })
+    .on("pointerleave", () => tip.style("display", "none"));
+  svg.append("g").selectAll("text").data(rows).join("text").attr("class", "val")
+    .attr("x", d => x(d.date) + x.bandwidth() / 2).attr("y", d => y(d.attended) - 7)
+    .attr("text-anchor", "middle").text(d => d.attended);
+  svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(avg)).attr("y2", y(avg))
+    .style("stroke", "var(--ref)").style("stroke-width", 1.5).style("stroke-dasharray", "5 4");
+  svg.append("text").attr("x", W - m.r + 6).attr("y", y(avg) + 4).text(`avg ${f1(avg)}`);
+  const cx = i => x(rows[i].date) + x.bandwidth() / 2, ty = i => y(avg + slope * (i - xm));
+  svg.append("line").attr("x1", cx(0)).attr("x2", cx(n - 1)).attr("y1", ty(0)).attr("y2", ty(n - 1))
+    .style("stroke", "var(--trend)").style("stroke-width", 2.5).style("stroke-dasharray", "2 5");
+  svg.append("text").attr("x", W - m.r + 6).attr("y", ty(n - 1) + 16).text("trend");
+}
+
+// ---- monthly bars ----
+function drawMonths() {
+  const el = document.getElementById("months");
+  el.replaceChildren();
+  const W = Math.max(300, el.clientWidth), bh = 34, gap = 14, m = { t: 4, r: 12, b: 4, l: 90 };
+  const H = m.t + m.b + months.length * (bh + gap) - gap;
+  const x = d3.scaleLinear().domain([0, roster]).range([m.l, W - m.r]);
+  const svg = d3.select(el).append("svg").attr("width", W).attr("height", H).attr("role", "img")
+    .attr("aria-label", "Average Sunday K1 attendance per sabha in October and November against the full roster of 49");
+  const g = svg.selectAll("g").data(months).join("g").attr("transform", (d, i) => `translate(0,${m.t + i * (bh + gap)})`);
+  g.append("rect").attr("x", m.l).attr("width", W - m.r - m.l).attr("height", bh).attr("rx", 4).style("fill", "var(--grid)");
+  g.append("rect").attr("x", m.l).attr("width", d => x(d.avg) - m.l).attr("height", bh).attr("rx", 4).style("fill", d => COLOR[d.month]);
+  g.append("text").attr("x", 0).attr("y", bh / 2 + 5).text(d => d.month);
+  g.append("text").attr("x", d => x(d.avg) + 10).attr("y", bh / 2 + 5).style("fill", "var(--fg)")
+    .text(d => `${f1(d.avg)} avg · ${d.total} total · ${d.sabhas} sabhas`);
+}
+
+function drawAll() { drawBars(); drawMonths(); }
+drawAll();
+let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(drawAll, 120); });
+</script>
+</body>
+</html>
