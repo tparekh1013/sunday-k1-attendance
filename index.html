@@ -48,6 +48,17 @@
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
   th { font-size: 13px; color: var(--muted); font-weight: 500; }
   .num { text-align: right; }
+  .procon { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .procon-col h3 { margin: 0 0 12px; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .procon-col .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .pro { border-top: 4px solid var(--ok); } .pro .dot { background: var(--ok); }
+  .con { border-top: 4px solid var(--bad); } .con .dot { background: var(--bad); }
+  .improve { border-top: 4px solid var(--nov); }
+  .points { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; line-height: 1.55; font-size: 16px; }
+  .points li::marker { color: var(--muted); }
+  .placeholder { color: var(--muted); font-style: italic; }
+  .divider { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
   footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
 </head>
@@ -58,6 +69,42 @@
     <h1>Sunday K1 Attendance</h1>
     <p class="lede" id="lede"></p>
   </header>
+
+  <!-- ===== Group lead notes: fill in the <li> items below ===== -->
+  <section id="review">
+    <h2>Pros &amp; Cons</h2>
+    <div class="procon">
+      <div class="panel procon-col pro">
+        <h3><span class="dot"></span>Pros</h3>
+        <ul class="points">
+          <li class="placeholder">Pro #1 — coming soon</li>
+          <li class="placeholder">Pro #2 — coming soon</li>
+          <li class="placeholder">Pro #3 — coming soon</li>
+        </ul>
+      </div>
+      <div class="panel procon-col con">
+        <h3><span class="dot"></span>Cons</h3>
+        <ul class="points">
+          <li class="placeholder">Con #1 — coming soon</li>
+          <li class="placeholder">Con #2 — coming soon</li>
+          <li class="placeholder">Con #3 — coming soon</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="improvement">
+    <h2>Areas of Improvement</h2>
+    <div class="panel improve">
+      <ol class="points">
+        <li class="placeholder">Area of improvement #1 — coming soon</li>
+        <li class="placeholder">Area of improvement #2 — coming soon</li>
+        <li class="placeholder">Area of improvement #3 — coming soon</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="divider"><span>The numbers</span></div>
 
   <div class="cards" id="cards"></div>
 
